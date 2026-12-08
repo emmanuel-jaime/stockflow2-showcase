@@ -61,7 +61,13 @@ Deployment: standalone Next.js build packaged for offline Ubuntu installation, r
 - [ ] Prioritized improvements from the 1.1 stage inventory, subject to explicit scope approval.
 
 ## Screenshots
-_Coming soon — only synthetic demo data will be shown._
+All screenshots use synthetic demo data (fictitious products and sales); no client information. Captured from the current lab build (Spanish UI).
+
+| Checkout (scanner-focused cart) | Product catalog | Sales history |
+|---|---|---|
+| ![Checkout](docs/screenshots/checkout.png) | ![Products](docs/screenshots/products.png) | ![Sales history](docs/screenshots/sales-history.png) |
+
+_Sale detail and 58 mm receipt screenshots are pending._
 
 ---
 Built by [Emmanuel Jaime](https://github.com/emmanuel-jaime) · [Portfolio](https://portfolio-emmanuel-jaime.vercel.app)
