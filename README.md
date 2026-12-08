@@ -59,7 +59,6 @@ Deployment: standalone Next.js build packaged for offline Ubuntu installation, r
 
 **1.1 (in definition — scope proposal under client review)**
 - [ ] Prioritized improvements from the 1.1 stage inventory, subject to explicit scope approval.
-- [ ] Lightweight checkout UI refresh.
 
 ## Screenshots
 _Coming soon — only synthetic demo data will be shown._
