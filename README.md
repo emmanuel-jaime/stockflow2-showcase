@@ -1,73 +1,95 @@
-# StockFlow 2 — Offline Point of Sale for Small Retail
+# StockFlow 2
 
-> Project showcase. The product source code is proprietary and kept in a private repository; this repository presents the product, its architecture and its engineering process.
+**Punto de venta local, sin conexión, para un comercio con una sola caja.** Se escanea el código de barras, se ve el total, se guarda la venta y se imprime un comprobante de 58 mm. Los datos quedan en la computadora del local.
 
-**Status (December 2026):** MVP checkout flow complete; Ubuntu offline package and updater in audited-candidate stage. **Not yet approved for production.**
+![Pantalla de Caja: un producto en el carrito con precio por cantidad, total y botón para confirmar la venta](docs/screenshots/caja.png)
 
-## The business problem
-Small shops with a single checkout often rely on slow manual price lookups or on heavy ERP systems they do not need. Internet connectivity can be unreliable, and a lost or duplicated sale is a real financial problem. StockFlow 2 is deliberately small: scan, total, sell, print — reliably and offline.
+> **Estado:** la versión 1.2.0-rc.4 es una **candidata**. Tiene la auditoría independiente pendiente y **no está aprobada para producción**.
+>
+> Este repositorio es la vitrina del proyecto. El código del producto es privado.
 
-## Implemented features
-- Product catalog management and barcode lookup.
-- Keyboard-wedge (HID) barcode scanner support with ordered handling of rapid repeated scans and manual entry fallback.
-- Cart with quantities; all money stored as integer cents — no floating-point arithmetic on persisted amounts.
-- Atomic sale persistence: header and items succeed or fail together; historical name, barcode and price are frozen at sale time.
-- Sales history, sale detail and reprintable non-fiscal receipts; printing never creates or duplicates a sale.
-- Optional manual 58 mm thermal ticket printing (physical printer validation pending).
-- Offline installation on Ubuntu, verified local backups, and an offline updater (audited candidate).
+## Qué hace
 
-## Technology
-TypeScript (strict) · Next.js · React · Prisma ORM · SQLite · Node.js · Vitest · ESLint · Ubuntu (systemd service, CUPS printing) · Windows test environment · VirtualBox lab · Git/GitHub.
+- **Caja:** lector de códigos de barras o carga manual, búsqueda por nombre, cantidades editables y precios por cantidad.
+- **Productos y precios:** catálogo, precios por producto, actualización en grupo e historial de cambios.
+- **Stock:** conteo de mercadería, existencias calculadas a partir de conteos, ventas, compras y ajustes, mínimos y aviso en Caja. El aviso no bloquea la venta.
+- **Compras y costos:** proveedores, compras, costo por producto y margen bruto.
+- **Ventas:** historial, detalle, reimpresión, exportación del día a CSV y comprobante no fiscal de 58 mm.
 
-## Architecture (overview)
-```
-Cashier browser UI (Next.js, scanner-focused)
-        │  server actions / API (server is authoritative for prices and totals)
-        ▼
-Application service layer ──► Prisma ──► local SQLite database
-        │
-        └──► Receipt rendering ──► browser print dialog ──► CUPS ──► 58 mm thermal printer
-Deployment: standalone Next.js build packaged for offline Ubuntu installation, run as a local service, with scheduled local backups.
-```
+No incluye medios de pago, facturación fiscal, clientes ni varias sucursales.
 
-## Offline-first development
-- The installed system needs no internet connection; packages and printer drivers are bundled for offline installation.
-- Releases are built as sealed packages identified by their exact commit and a SHA-256 manifest.
-- Install and update scenarios are rehearsed in a virtualized Ubuntu lab before any real installation.
+## Capturas
 
-## Testing and audit methodology
-- Automated unit and integration tests for money calculation, barcode lookup and sale persistence; lint, typecheck and production build on every candidate.
-- Manual cashier-flow checklist (known/repeated/unknown scans, quantity changes, confirmation, printing, reprint, no duplicate sales).
-- AI-assisted development (Claude, Codex) under human direction: implementing agents work on isolated branches; a different agent audits each sealed candidate read-only; the owner approves integration.
-- Every candidate is labeled **experimental**, **audited** or **production-approved**, and never described above its evidence.
-- Verifiable checkpoints: full-history git bundles, SHA-256 manifests and an external, hash-verified backup.
+Todas usan productos, proveedores y ventas inventados.
 
-## Verifiable progress
-| Item | Evidence |
+| Inicio | Aviso de stock en Caja |
 |---|---|
-| MVP stages | Stages 0–5 complete; Stage 6 (manual 58 mm printing) implemented |
-| Offline updater candidate R6 | 18/18 sealed lab scenarios, 166 verification receipts; independent audit: lab approved with reservations |
-| Offline updater candidate R6.1 | 22/22 sealed lab scenarios, 226 verification receipts; integration conditioned on one open finding |
-| Sealed candidate packages | 10 packages, each with a SHA-256 manifest of ~11,500 entries |
-| Production | Not approved |
+| ![Pantalla de inicio con accesos a Caja, Ventas, Productos, Stock y Compras](docs/screenshots/inicio.png) | ![Caja con el aviso: quedan 3 unidades y se van a vender 9](docs/screenshots/caja-aviso-stock.png) |
+| **Productos** | **Precios** |
+| ![Catálogo de productos con código, precio, costo y estado](docs/screenshots/productos.png) | ![Precios base y precios por cantidad](docs/screenshots/precios.png) |
+| **Existencias** | **Conteo de mercadería** |
+| ![Existencias con mínimos y productos faltantes](docs/screenshots/stock.png) | ![Hoja de conteo con tres productos y sus cantidades](docs/screenshots/conteo.png) |
+| **Compras** | **Costos y márgenes** |
+| ![Compras registradas por proveedor](docs/screenshots/compras.png) | ![Costo por producto y margen bruto](docs/screenshots/costos.png) |
+| **Ventas** | **Detalle de una venta** |
+| ![Historial de ventas con exportación diaria](docs/screenshots/ventas.png) | ![Detalle de una venta con sus productos y la rentabilidad bruta](docs/screenshots/venta-detalle.png) |
 
-## Roadmap
-**1.0**
-- [ ] Close the open audit finding and approve the offline updater.
-- [ ] Physical validation with the target 58 mm printer and a real scanner.
-- [ ] Operational hardening and a client pilot.
+**Comprobante de 58 mm**
 
-**1.1 (in definition — scope proposal under client review)**
-- [ ] Prioritized improvements from the 1.1 stage inventory, subject to explicit scope approval.
+<img src="docs/screenshots/comprobante-58mm.png" width="260" alt="Comprobante no fiscal de 58 mm con tres productos y el total">
 
-## Screenshots
-All screenshots use synthetic demo data (fictitious products and sales); no client information. Captured from the current lab build (Spanish UI).
+## Cómo está construido
 
-| Checkout (scanner-focused cart) | Product catalog | Sales history |
-|---|---|---|
-| ![Checkout](docs/screenshots/checkout.png) | ![Products](docs/screenshots/products.png) | ![Sales history](docs/screenshots/sales-history.png) |
+TypeScript estricto · Next.js 16 · React 19 · Prisma · SQLite · Vitest · ESLint · Ubuntu (systemd y CUPS)
 
-_Sale detail and 58 mm receipt screenshots are pending._
+```
+Caja en el navegador (preparada para el lector)
+        │  el servidor valida precios y calcula totales
+        ▼
+Reglas del negocio ──► Prisma ──► SQLite en la misma computadora
+        │
+        └──► Comprobante ──► diálogo de impresión ──► CUPS ──► impresora de 58 mm
+```
+
+Se entrega como un paquete para Ubuntu que incluye la aplicación y lo que necesita para ejecutarse.
+
+## Qué cuida
+
+- **Una venta no se duplica ni se pierde.** Cada cobro tiene una clave única y se guarda completo o no se guarda. Si la respuesta se pierde, se reintenta con la misma clave, también después de recargar o reiniciar.
+- **Precios en centavos.** El dinero se guarda como número entero, sin decimales de punto flotante.
+- **El historial no cambia.** Cada venta conserva el nombre, el código y el precio que tenía al cobrarse.
+- **Copias verificadas.** Hay una copia local diaria, y cada copia pasa los controles de integridad de SQLite.
+- **Funciona sin internet** una vez instalado.
+- **Actualización con vuelta atrás.** Se puede volver a la versión anterior mientras no haya operaciones nuevas. Después se rechaza, para no perderlas.
+
+Son las reglas con las que está diseñado y probado. La auditoría independiente de la versión actual todavía no se hizo.
+
+## Cómo se prueba
+
+Resultados de la 1.2.0-rc.4:
+
+- **Linux:** 816 pruebas pasan; lint y tipos sin errores.
+- **Windows:** 784 pasan, 31 se omiten y 1 falla por un problema conocido al borrar un archivo temporal (`EBUSY`).
+- **Navegador:** recorridos automáticos de Caja, recuperación de ventas, dos pestañas, conteo de stock, historial y comprobante, con bases temporales.
+- **Actualización:** ensayos de actualización y vuelta atrás en un Ubuntu aislado, sin fallas.
+
+Se desarrolla con asistencia de IA (Claude y Codex) bajo dirección humana y con auditoría separada.
+
+## Estado y hoja de ruta
+
+- [x] Caja, productos, ventas y comprobante.
+- [x] Precios por cantidad, proveedores, compras, costos y márgenes (1.1).
+- [x] Control de stock, pantalla de inicio y nuevo diseño (1.2, candidata).
+- [ ] Auditoría independiente de la 1.2.0-rc.4.
+- [ ] Pruebas con lector, impresora y pantalla táctil reales.
+- [ ] Prueba en una PC física y aprobación para producción.
+
+En evaluación: facturación electrónica.
+
+## English summary
+
+StockFlow 2 is a local, offline point of sale for a small shop with one checkout: barcode scanning, quantity pricing, stock control, purchases, costs and 58 mm non-fiscal receipts. Built with Next.js, TypeScript, Prisma and SQLite, packaged for Ubuntu. Version 1.2.0-rc.4 is a **release candidate**: the independent audit and the tests with a real scanner, printer and touch screen are pending, and it is **not approved for production**. The product source code is private. Developed with AI assistance (Claude and Codex) under human direction, with separate auditing. All screenshots use made-up data.
 
 ---
-Built by [Emmanuel Jaime](https://github.com/emmanuel-jaime) · [Portfolio](https://portfolio-emmanuel-jaime.vercel.app)
+
+Hecho por [Emmanuel Jaime](https://github.com/emmanuel-jaime) · [Portfolio](https://portfolio-swiss-editorial.vercel.app/)
