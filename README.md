@@ -4,7 +4,7 @@
 
 ![Pantalla de Caja: un producto en el carrito con precio por cantidad, total y botón para confirmar la venta](docs/screenshots/caja.png)
 
-> **Estado:** la versión 1.2.0-rc.4 es una **candidata**. Tiene la auditoría independiente pendiente y **no está aprobada para producción**.
+> **Estado:** la versión 1.2.0-rc.4 es una **candidata**. La auditoría independiente la consideró apta para la prueba física y una instalación supervisada, con condiciones. **Todavía no está aprobada para producción**.
 >
 > Este repositorio es la vitrina del proyecto. El código del producto es privado.
 
@@ -62,7 +62,7 @@ Se entrega como un paquete para Ubuntu que incluye la aplicación y lo que neces
 - **Funciona sin internet** una vez instalado.
 - **Actualización con vuelta atrás.** Se puede volver a la versión anterior mientras no haya operaciones nuevas. Después se rechaza, para no perderlas.
 
-Son las reglas con las que está diseñado y probado. La auditoría independiente de la versión actual todavía no se hizo.
+Son las reglas con las que está diseñado y probado. La auditoría independiente de esta versión no encontró fallas bloqueantes y dejó dos límites conocidos: hay que cobrar siempre desde un mismo navegador y con la misma dirección, y después de un corte de luz conviene mirar Ventas antes de volver a cobrar.
 
 ## Cómo se prueba
 
@@ -80,7 +80,7 @@ Se desarrolla con asistencia de IA (Claude y Codex) bajo dirección humana y con
 - [x] Caja, productos, ventas y comprobante.
 - [x] Precios por cantidad, proveedores, compras, costos y márgenes (1.1).
 - [x] Control de stock, pantalla de inicio y nuevo diseño (1.2, candidata).
-- [ ] Auditoría independiente de la 1.2.0-rc.4.
+- [x] Auditoría independiente de la 1.2.0-rc.4: apta para prueba física e instalación supervisada.
 - [ ] Pruebas con lector, impresora y pantalla táctil reales.
 - [ ] Prueba en una PC física y aprobación para producción.
 
@@ -88,7 +88,7 @@ En evaluación: facturación electrónica.
 
 ## English summary
 
-StockFlow 2 is a local, offline point of sale for a small shop with one checkout: barcode scanning, quantity pricing, stock control, purchases, costs and 58 mm non-fiscal receipts. Built with Next.js, TypeScript, Prisma and SQLite, packaged for Ubuntu. Version 1.2.0-rc.4 is a **release candidate**: the independent audit and the tests with a real scanner, printer and touch screen are pending, and it is **not approved for production**. The product source code is private. Developed with AI assistance (Claude and Codex) under human direction, with separate auditing. All screenshots use made-up data.
+StockFlow 2 is a local, offline point of sale for a small shop with one checkout: barcode scanning, quantity pricing, stock control, purchases, costs and 58 mm non-fiscal receipts. Built with Next.js, TypeScript, Prisma and SQLite, packaged for Ubuntu. Version 1.2.0-rc.4 is a **release candidate**: the independent audit found it fit for physical testing and a supervised installation, with conditions; tests with a real scanner, printer and touch screen are pending, and it is **not approved for production**. The product source code is private. Developed with AI assistance (Claude and Codex) under human direction, with separate auditing. All screenshots use made-up data.
 
 ---
 
